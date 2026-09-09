@@ -1,0 +1,31 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model Product {
+  id    String @id @default(cuid())
+  name  String @unique
+  keys  Key[]
+}
+
+model Key {
+  id        String   @id @default(cuid())
+  value     String   @unique
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  isClaimed Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Stats {
+  id          String @id @default("global")
+  totalClicks Int    @default(0)
+  totalClaims Int    @default(0)
+}
